@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EE2021: DC Machines & Transformer Simulator | EED Interactive Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: rgba(23, 32, 54, 0.75);
+            --bg-card-hover: rgba(30, 41, 69, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(56, 189, 248, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #60a5fa;
+            --accent-purple: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #f43f5e;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0b0f19 50%, #020617 100%);
+            color: var(--text-main); font-family: var(--font-main); min-height: 100vh;
+            display: flex; flex-direction: column; overflow-x: hidden;
+        }
+        header {
+            background: rgba(11, 15, 25, 0.85); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass); padding: 0.85rem 1.5rem;
+            position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+        .badge-code {
+            background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff;
+            font-family: var(--font-display); font-weight: 700; font-size: 0.85rem;
+            padding: 0.25rem 0.65rem; border-radius: 6px; letter-spacing: 0.5px;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+        .nav-title {
+            font-family: var(--font-display); font-weight: 700; font-size: 1.2rem;
+            background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-glass);
+            color: var(--text-main); padding: 0.45rem 0.9rem; border-radius: 8px;
+            font-size: 0.85rem; font-weight: 500; text-decoration: none; display: inline-flex;
+            align-items: center; gap: 0.4rem; transition: all 0.2s ease; cursor: pointer;
+        }
+        .btn-nav:hover { background: rgba(56, 189, 248, 0.15); border-color: var(--accent-cyan); transform: translateY(-1px); }
+        
+        .app-container {
+            max-width: 1600px; width: 100%; margin: 0 auto; padding: 1.5rem;
+            display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; flex: 1;
+        }
+        @media (max-width: 1024px) { .app-container { grid-template-columns: 1fr; } }
+        
+        .sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+        .glass-card {
+            background: var(--bg-card); backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass); border-radius: 14px; padding: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .card-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
+        
+        .tabs-nav { display: flex; background: rgba(0, 0, 0, 0.3); padding: 3px; border-radius: 8px; margin-bottom: 1rem; gap: 3px; }
+        .tab-btn {
+            flex: 1; padding: 0.5rem 0.75rem; border: none; background: transparent;
+            color: var(--text-muted); font-size: 0.82rem; font-weight: 600; border-radius: 6px;
+            cursor: pointer; transition: all 0.2s ease; text-align: center;
+        }
+        .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4); }
+        
+        .control-group { margin-bottom: 1rem; }
+        .control-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500; }
+        .val-badge { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan); background: rgba(56, 189, 248, 0.1); padding: 0.1rem 0.4rem; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.2); }
+        input[type="range"] { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; outline: none; -webkit-appearance: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); cursor: pointer; }
+        select, input[type="number"] { width: 100%; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-glass); color: var(--text-main); padding: 0.45rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-family: var(--font-mono); outline: none; }
+        
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.5rem; }
+        .metric-card { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); padding: 0.75rem; border-radius: 8px; text-align: center; }
+        .metric-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+        .metric-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 600; color: var(--accent-cyan); }
+        
+        .main-workspace { display: flex; flex-direction: column; gap: 1.25rem; }
+        .canvas-card { position: relative; min-height: 380px; display: flex; flex-direction: column; }
+        .canvas-container { flex: 1; position: relative; width: 100%; min-height: 320px; background: rgba(5, 8, 15, 0.85); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.05); }
+        canvas { display: block; width: 100%; height: 100%; }
+        .theory-panel { font-size: 0.88rem; line-height: 1.6; color: var(--text-muted); }
+        .theory-panel h4 { color: var(--text-main); font-family: var(--font-display); margin-bottom: 0.5rem; }
+        .formula-box { background: rgba(15, 23, 42, 0.8); border-left: 3px solid var(--accent-cyan); padding: 0.75rem 1rem; margin: 0.75rem 0; border-radius: 0 8px 8px 0; font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.85rem; overflow-x: auto; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 768px) { .grid-2col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="nav-brand">
+            <span class="badge-code">EE2021</span>
+            <span class="nav-title">DC Machines & Transformer Sim</span>
+        </a>
+        <a href="index.html" class="btn-nav">&larr; Suite Portal</a>
+    </header>
+
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="glass-card">
+                <div class="card-header"><span class="card-title">Machine Controls</span></div>
+                <div class="tabs-nav">
+                    <button class="tab-btn active" onclick="setMode('dcmotor')">DC Shunt Motor</button>
+                    <button class="tab-btn" onclick="setMode('transformer')">Transformer</button>
+                </div>
+
+                <div id="controls-dc">
+                    <div class="control-group">
+                        <div class="control-label"><span>Armature Res (R<sub>a</sub>)</span><span class="val-badge" id="lbl-ra">0.5 &Omega;</span></div>
+                        <input type="range" id="slider-ra" min="0.1" max="2.0" step="0.1" value="0.5" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Field Res (R<sub>f</sub>)</span><span class="val-badge" id="lbl-rf">200 &Omega;</span></div>
+                        <input type="range" id="slider-rf" min="100" max="400" value="200" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Terminal Voltage (V<sub>t</sub>)</span><span class="val-badge" id="lbl-vt">220 V</span></div>
+                        <input type="range" id="slider-vt" min="100" max="300" value="220" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Load Torque (T<sub>L</sub>)</span><span class="val-badge" id="lbl-tl">25 N&middot;m</span></div>
+                        <input type="range" id="slider-tl" min="0" max="100" value="25" oninput="update()">
+                    </div>
+                </div>
+
+                <div id="controls-xfmr" style="display:none;">
+                    <div class="control-group">
+                        <div class="control-label"><span>Load Fraction (x)</span><span class="val-badge" id="lbl-x">0.80</span></div>
+                        <input type="range" id="slider-x" min="0.1" max="1.5" step="0.05" value="0.8" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Power Factor (cos &phi;)</span><span class="val-badge" id="lbl-pf">0.85</span></div>
+                        <input type="range" id="slider-pf" min="0.5" max="1.0" step="0.05" value="0.85" oninput="update()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-header"><span class="card-title">Operating Metrics</span></div>
+                <div class="metrics-grid">
+                    <div class="metric-card"><div class="metric-lbl">Motor Speed N</div><div class="metric-val" id="m-speed">1450 RPM</div></div>
+                    <div class="metric-card"><div class="metric-lbl">Back EMF E<sub>b</sub></div><div class="metric-val" id="m-eb">210 V</div></div>
+                    <div class="metric-card"><div class="metric-lbl">Efficiency &eta;</div><div class="metric-val" id="m-eff">88.5 %</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-workspace">
+            <div class="grid-2col">
+                <div class="glass-card canvas-card">
+                    <div class="card-header"><span class="card-title" id="title-c1">DC Motor Torque-Speed Curve [N vs T]</span></div>
+                    <div class="canvas-container"><canvas id="cv-c1"></canvas></div>
+                </div>
+                <div class="glass-card canvas-card">
+                    <div class="card-header"><span class="card-title" id="title-c2">Efficiency vs Load Curve</span></div>
+                    <div class="canvas-container"><canvas id="cv-c2"></canvas></div>
+                </div>
+            </div>
+
+            <div class="glass-card theory-panel">
+                <h4>DC Machines & Transformer Principles</h4>
+                <div class="formula-box">
+                    DC Motor Speed: N = (V<sub>t</sub> - I<sub>a</sub>R<sub>a</sub>) / (k &Phi;) &nbsp;|&nbsp; Transformer Efficiency: &eta; = (x S cos&phi;) / [ x S cos&phi; + P<sub>core</sub> + x&sup2; P<sub>cu</sub> ]
+                </div>
+                <p>In DC Shunt motors, speed drops slightly with increasing load due to the I<sub>a</sub>R<sub>a</sub> armature drop. Maximum transformer efficiency occurs at the load fraction x = &radic;(P<sub>core</sub> / P<sub>cu,full</sub>) where iron loss equals copper loss.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let mode = 'dcmotor';
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('controls-dc').style.display = m==='dcmotor'?'block':'none';
+            document.getElementById('controls-xfmr').style.display = m==='transformer'?'block':'none';
+            update();
+        }
+
+        function update() {
+            if(mode==='dcmotor') {
+                const Ra = parseFloat(document.getElementById('slider-ra').value);
+                const Rf = parseFloat(document.getElementById('slider-rf').value);
+                const Vt = parseFloat(document.getElementById('slider-vt').value);
+                const TL = parseFloat(document.getElementById('slider-tl').value);
+
+                document.getElementById('lbl-ra').innerText = Ra + ' Ω';
+                document.getElementById('lbl-rf').innerText = Rf + ' Ω';
+                document.getElementById('lbl-vt').innerText = Vt + ' V';
+                document.getElementById('lbl-tl').innerText = TL + ' N·m';
+
+                const kPhi = 1.2;
+                const Ia = TL / kPhi;
+                const Eb = Vt - Ia * Ra;
+                const N = (Eb / kPhi) * 9.55; // RPM
+
+                const Pout = TL * (N * 2 * Math.PI / 60);
+                const Pin = Vt * (Ia + Vt/Rf);
+                const eff = (Pout / Pin) * 100;
+
+                document.getElementById('m-speed').innerText = N.toFixed(0) + ' RPM';
+                document.getElementById('m-eb').innerText = Eb.toFixed(1) + ' V';
+                document.getElementById('m-eff').innerText = Math.max(0, eff).toFixed(1) + ' %';
+
+                drawTorqueSpeed(Ra, Vt, kPhi, TL);
+                drawDCEfficiency(Ra, Rf, Vt, kPhi);
+            } else {
+                const x = parseFloat(document.getElementById('slider-x').value);
+                const pf = parseFloat(document.getElementById('slider-pf').value);
+
+                document.getElementById('lbl-x').innerText = x.toFixed(2);
+                document.getElementById('lbl-pf').innerText = pf.toFixed(2);
+
+                const S = 10000; // 10 kVA
+                const Pcore = 150; // W
+                const Pcu_full = 250; // W
+
+                const Pout = x * S * pf;
+                const Pcu = x * x * Pcu_full;
+                const eff = (Pout / (Pout + Pcore + Pcu)) * 100;
+
+                document.getElementById('m-speed').innerText = 'N/A';
+                document.getElementById('m-eb').innerText = '1:1 Ratio';
+                document.getElementById('m-eff').innerText = eff.toFixed(1) + ' %';
+
+                drawXfmrEfficiency(S, Pcore, Pcu_full, pf, x);
+                drawXfmrReg(pf);
+            }
+        }
+
+        function setupCanvas(id) {
+            const cv = document.getElementById(id);
+            const rect = cv.parentElement.getBoundingClientRect();
+            cv.width = rect.width; cv.height = rect.height;
+            return cv.getContext('2d');
+        }
+
+        function drawTorqueSpeed(Ra, Vt, kPhi, TL) {
+            const ctx = setupCanvas('cv-c1');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for(let x=40; x<w-20; x++) {
+                const T = ((x-40)/(w-60)) * 100;
+                const Ia = T / kPhi;
+                const Eb = Vt - Ia * Ra;
+                const N = (Eb / kPhi) * 9.55;
+                const y = (h-30) - (N / 2000) * (h-50);
+                if(x===40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawDCEfficiency(Ra, Rf, Vt, kPhi) {
+            const ctx = setupCanvas('cv-c2');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for(let x=40; x<w-20; x++) {
+                const T = ((x-40)/(w-60)) * 100;
+                const Ia = T / kPhi;
+                const Eb = Vt - Ia * Ra;
+                const N = (Eb / kPhi) * 9.55;
+                const Pout = T * (N * 2 * Math.PI / 60);
+                const Pin = Vt * (Ia + Vt/Rf);
+                const eff = Pin > 0 ? (Pout / Pin) * 100 : 0;
+                const y = (h-30) - (Math.max(0, eff) / 100) * (h-50);
+                if(x===40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawXfmrEfficiency(S, Pcore, Pcu_full, pf, curX) {
+            const ctx = setupCanvas('cv-c1');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for(let x=40; x<w-20; x++) {
+                const loadX = ((x-40)/(w-60)) * 1.5;
+                const Pout = loadX * S * pf;
+                const Pcu = loadX * loadX * Pcu_full;
+                const eff = (Pout / (Pout + Pcore + Pcu)) * 100;
+                const y = (h-30) - (eff / 100) * (h-50);
+                if(x===40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawXfmrReg(pf) {
+            const ctx = setupCanvas('cv-c2');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.beginPath();
+            ctx.moveTo(40, h/2); ctx.lineTo(w-20, h/2); ctx.stroke();
+        }
+
+        window.onload = update;
+        window.onresize = update;
+    </script>
+</body>
+</html>

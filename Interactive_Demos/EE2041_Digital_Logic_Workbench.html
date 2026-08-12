@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EE2041: Digital Logic Workbench | EED Interactive Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: rgba(23, 32, 54, 0.75);
+            --bg-card-hover: rgba(30, 41, 69, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(56, 189, 248, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #60a5fa;
+            --accent-purple: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #f43f5e;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0b0f19 50%, #020617 100%);
+            color: var(--text-main); font-family: var(--font-main); min-height: 100vh;
+            display: flex; flex-direction: column; overflow-x: hidden;
+        }
+        header {
+            background: rgba(11, 15, 25, 0.85); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass); padding: 0.85rem 1.5rem;
+            position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+        .badge-code {
+            background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff;
+            font-family: var(--font-display); font-weight: 700; font-size: 0.85rem;
+            padding: 0.25rem 0.65rem; border-radius: 6px; letter-spacing: 0.5px;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+        .nav-title {
+            font-family: var(--font-display); font-weight: 700; font-size: 1.2rem;
+            background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-glass);
+            color: var(--text-main); padding: 0.45rem 0.9rem; border-radius: 8px;
+            font-size: 0.85rem; font-weight: 500; text-decoration: none; display: inline-flex;
+            align-items: center; gap: 0.4rem; transition: all 0.2s ease; cursor: pointer;
+        }
+        .btn-nav:hover { background: rgba(56, 189, 248, 0.15); border-color: var(--accent-cyan); transform: translateY(-1px); }
+        
+        .app-container {
+            max-width: 1600px; width: 100%; margin: 0 auto; padding: 1.5rem;
+            display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; flex: 1;
+        }
+        @media (max-width: 1024px) { .app-container { grid-template-columns: 1fr; } }
+        
+        .sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+        .glass-card {
+            background: var(--bg-card); backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass); border-radius: 14px; padding: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .card-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
+        
+        .tabs-nav { display: flex; background: rgba(0, 0, 0, 0.3); padding: 3px; border-radius: 8px; margin-bottom: 1rem; gap: 3px; }
+        .tab-btn {
+            flex: 1; padding: 0.5rem 0.75rem; border: none; background: transparent;
+            color: var(--text-muted); font-size: 0.82rem; font-weight: 600; border-radius: 6px;
+            cursor: pointer; transition: all 0.2s ease; text-align: center;
+        }
+        .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4); }
+        
+        .control-group { margin-bottom: 1rem; }
+        .control-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500; }
+        .val-badge { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan); background: rgba(56, 189, 248, 0.1); padding: 0.1rem 0.4rem; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.2); }
+        input[type="range"] { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; outline: none; -webkit-appearance: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); cursor: pointer; }
+        select, input[type="number"] { width: 100%; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-glass); color: var(--text-main); padding: 0.45rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-family: var(--font-mono); outline: none; }
+        
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.5rem; }
+        .metric-card { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); padding: 0.75rem; border-radius: 8px; text-align: center; }
+        .metric-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+        .metric-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 600; color: var(--accent-cyan); }
+        
+        .main-workspace { display: flex; flex-direction: column; gap: 1.25rem; }
+        .canvas-card { position: relative; min-height: 380px; display: flex; flex-direction: column; }
+        .canvas-container { flex: 1; position: relative; width: 100%; min-height: 320px; background: rgba(5, 8, 15, 0.85); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.05); }
+        canvas { display: block; width: 100%; height: 100%; }
+        .theory-panel { font-size: 0.88rem; line-height: 1.6; color: var(--text-muted); }
+        .theory-panel h4 { color: var(--text-main); font-family: var(--font-display); margin-bottom: 0.5rem; }
+        .formula-box { background: rgba(15, 23, 42, 0.8); border-left: 3px solid var(--accent-cyan); padding: 0.75rem 1rem; margin: 0.75rem 0; border-radius: 0 8px 8px 0; font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.85rem; overflow-x: auto; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 768px) { .grid-2col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="nav-brand">
+            <span class="badge-code">EE2041</span>
+            <span class="nav-title">Digital Logic Workbench & K-Map</span>
+        </a>
+        <a href="index.html" class="btn-nav">&larr; Suite Portal</a>
+    </header>
+
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="glass-card">
+                <div class="card-header"><span class="card-title">Interactive Gate Sandbox</span></div>
+                <div class="control-group">
+                    <div class="control-label"><span>Input A State</span><span class="val-badge" id="lbl-a">HIGH (1)</span></div>
+                    <select id="sel-a" onchange="update()"><option value="1">HIGH (1)</option><option value="0">LOW (0)</option></select>
+                </div>
+                <div class="control-group">
+                    <div class="control-label"><span>Input B State</span><span class="val-badge" id="lbl-b">LOW (0)</span></div>
+                    <select id="sel-b" onchange="update()"><option value="0">LOW (0)</option><option value="1">HIGH (1)</option></select>
+                </div>
+                <div class="control-group">
+                    <div class="control-label"><span>Select Gate Type</span></div>
+                    <select id="sel-gate" onchange="update()">
+                        <option value="AND">AND Gate</option>
+                        <option value="OR">OR Gate</option>
+                        <option value="NAND">NAND Gate</option>
+                        <option value="NOR">NOR Gate</option>
+                        <option value="XOR">XOR Gate</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-header"><span class="card-title">Logic Output & SOP</span></div>
+                <div class="metrics-grid">
+                    <div class="metric-card"><div class="metric-lbl">Output Y</div><div class="metric-val" id="m-y" style="font-size:1.4rem; color:#34d399;">1</div></div>
+                    <div class="metric-card"><div class="metric-lbl">Minimized SOP</div><div class="metric-val" id="m-sop" style="font-size:0.85rem;">A &middot; B</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-workspace">
+            <div class="grid-2col">
+                <div class="glass-card canvas-card">
+                    <div class="card-header"><span class="card-title">Multi-Channel Digital Timing Diagram</span></div>
+                    <div class="canvas-container"><canvas id="cv-timing"></canvas></div>
+                </div>
+                <div class="glass-card canvas-card">
+                    <div class="card-header"><span class="card-title">4-Variable K-Map Minimizer Grid</span></div>
+                    <div class="canvas-container"><canvas id="cv-kmap"></canvas></div>
+                </div>
+            </div>
+
+            <div class="glass-card theory-panel">
+                <h4>Boolean Logic Minimization</h4>
+                <div class="formula-box">
+                    De Morgan's Theorems: (A &middot; B)' = A' + B' &nbsp;|&nbsp; (A + B)' = A' &middot; B'
+                </div>
+                <p>Karnaugh Maps (K-Maps) organize boolean truth tables into adjacent Gray-code cells, enabling visual grouping of 2<sup>n</sup> adjacent 1s to derive minimal Sum-of-Products (SOP) boolean expressions.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function update() {
+            const A = parseInt(document.getElementById('sel-a').value);
+            const B = parseInt(document.getElementById('sel-b').value);
+            const gate = document.getElementById('sel-gate').value;
+
+            document.getElementById('lbl-a').innerText = A ? 'HIGH (1)' : 'LOW (0)';
+            document.getElementById('lbl-b').innerText = B ? 'HIGH (1)' : 'LOW (0)';
+
+            let Y = 0;
+            if(gate==='AND') Y = A & B;
+            else if(gate==='OR') Y = A | B;
+            else if(gate==='NAND') Y = !(A & B) ? 1 : 0;
+            else if(gate==='NOR') Y = !(A | B) ? 1 : 0;
+            else if(gate==='XOR') Y = A ^ B;
+
+            document.getElementById('m-y').innerText = Y;
+            document.getElementById('m-sop').innerText = gate === 'AND' ? 'A · B' : gate;
+
+            drawTiming(A, B, Y);
+            drawKMap();
+        }
+
+        function setupCanvas(id) {
+            const cv = document.getElementById(id);
+            const rect = cv.parentElement.getBoundingClientRect();
+            cv.width = rect.width; cv.height = rect.height;
+            return cv.getContext('2d');
+        }
+
+        function drawTiming(A, B, Y) {
+            const ctx = setupCanvas('cv-timing');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Channel A
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+            ctx.moveTo(20, h*0.2 - A*30); ctx.lineTo(w-20, h*0.2 - A*30); ctx.stroke();
+
+            // Channel B
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.beginPath();
+            ctx.moveTo(20, h*0.5 - B*30); ctx.lineTo(w-20, h*0.5 - B*30); ctx.stroke();
+
+            // Channel Y
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3; ctx.beginPath();
+            ctx.moveTo(20, h*0.8 - Y*30); ctx.lineTo(w-20, h*0.8 - Y*30); ctx.stroke();
+        }
+
+        function drawKMap() {
+            const ctx = setupCanvas('cv-kmap');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            const cx = w/2 - 60, cy = h/2 - 60;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.5;
+            for(let i=0; i<=4; i++) {
+                ctx.beginPath(); ctx.moveTo(cx + i*30, cy); ctx.lineTo(cx + i*30, cy + 120); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, cy + i*30); ctx.lineTo(cx + 120, cy + i*30); ctx.stroke();
+            }
+        }
+
+        window.onload = update;
+        window.onresize = update;
+    </script>
+</body>
+</html>

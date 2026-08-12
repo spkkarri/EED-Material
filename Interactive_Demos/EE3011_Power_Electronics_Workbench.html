@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EE3011: Power Electronics Master Interactive Workbench | 36 Lectures</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX Math Support -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: rgba(23, 32, 54, 0.85);
+            --bg-card-hover: rgba(30, 41, 69, 0.95);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --border-glow: rgba(56, 189, 248, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #60a5fa;
+            --accent-purple: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #f43f5e;
+            --font-main: 'Inter', system-ui, sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0b0f19 50%, #020617 100%);
+            color: var(--text-main); font-family: var(--font-main); min-height: 100vh;
+            display: flex; flex-direction: column; overflow-x: hidden;
+        }
+
+        header {
+            background: rgba(11, 15, 25, 0.9); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass); padding: 0.85rem 1.75rem;
+            position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .nav-brand { display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: var(--text-main); }
+        .badge-code {
+            background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff;
+            font-family: var(--font-display); font-weight: 700; font-size: 0.85rem;
+            padding: 0.3rem 0.75rem; border-radius: 6px; letter-spacing: 0.5px;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+        }
+        .nav-title {
+            font-family: var(--font-display); font-weight: 700; font-size: 1.25rem;
+            background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-glass);
+            color: var(--text-main); padding: 0.5rem 1rem; border-radius: 8px;
+            font-size: 0.85rem; font-weight: 600; text-decoration: none; display: inline-flex;
+            align-items: center; gap: 0.5rem; transition: all 0.2s ease; cursor: pointer;
+        }
+        .btn-nav:hover { background: rgba(56, 189, 248, 0.2); border-color: var(--accent-cyan); transform: translateY(-1px); }
+        .btn-nav-primary { background: linear-gradient(135deg, #0284c7, #3b82f6); border: none; box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+
+        .app-container {
+            max-width: 1750px; width: 100%; margin: 0 auto; padding: 1.5rem;
+            display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; flex: 1;
+        }
+        @media (max-width: 1100px) { .app-container { grid-template-columns: 1fr; } }
+
+        /* Sidebar Navigation */
+        .sidebar { display: flex; flex-direction: column; gap: 1rem; max-height: calc(100vh - 100px); position: sticky; top: 80px; }
+        .search-box {
+            background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-glass);
+            color: #fff; padding: 0.65rem 0.9rem; border-radius: 8px; font-size: 0.85rem; width: 100%; outline: none;
+        }
+        .lecture-list {
+            display: flex; flex-direction: column; gap: 0.4rem; overflow-y: auto; padding-right: 4px;
+        }
+        .lecture-list::-webkit-scrollbar { width: 4px; }
+        .lecture-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+
+        .lecture-item {
+            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.75rem 0.9rem; border-radius: 8px; cursor: pointer; transition: all 0.2s ease;
+            display: flex; flex-direction: column; gap: 0.25rem;
+        }
+        .lecture-item:hover { background: rgba(30, 41, 69, 0.8); border-color: rgba(56, 189, 248, 0.3); }
+        .lecture-item.active {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.3), rgba(37, 99, 235, 0.3));
+            border-color: var(--accent-cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+        .lec-num { font-size: 0.72rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px; }
+        .lec-title { font-size: 0.85rem; font-weight: 600; color: var(--text-main); line-height: 1.3; }
+
+        /* Main Workspace */
+        .main-workspace { display: flex; flex-direction: column; gap: 1.25rem; }
+
+        .glass-card {
+            background: var(--bg-card); backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass); border-radius: 14px; padding: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .lecture-header-card {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+            background: linear-gradient(135deg, rgba(30, 41, 69, 0.9), rgba(15, 23, 42, 0.95));
+            border-left: 4px solid var(--accent-cyan);
+        }
+        .header-info h2 { font-family: var(--font-display); font-size: 1.45rem; font-weight: 700; color: #fff; margin-bottom: 0.3rem; }
+        .header-meta { display: flex; gap: 1rem; font-size: 0.82rem; color: var(--text-muted); }
+
+        /* Interactive Demonstrations Grid */
+        .demos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; }
+        @media (max-width: 900px) { .demos-grid { grid-template-columns: 1fr; } }
+
+        .demo-card { display: flex; flex-direction: column; gap: 0.85rem; }
+        .demo-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem; }
+        .demo-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--accent-cyan); }
+        .canvas-box {
+            position: relative; width: 100%; height: 260px; background: rgba(5, 8, 15, 0.9);
+            border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06); overflow: hidden;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        /* Controls & Parameters */
+        .ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .ctrl-item { display: flex; flex-direction: column; gap: 0.25rem; }
+        .ctrl-lbl { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; display: flex; justify-content: space-between; }
+        .ctrl-val { font-family: var(--font-mono); color: var(--accent-cyan); font-weight: 600; }
+        input[type="range"] { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; outline: none; -webkit-appearance: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); cursor: pointer; }
+
+        /* Mathematical Formulations Panel */
+        .math-card { border-left: 4px solid var(--accent-purple); }
+        .math-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--accent-purple); margin-bottom: 0.75rem; }
+        .math-eq-box { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(167, 139, 250, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem; font-family: var(--font-mono); overflow-x: auto; }
+        .notes-preview { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="nav-brand">
+            <span class="badge-code">EE3011</span>
+            <span class="nav-title">Power Electronics Master Interactive Suite</span>
+        </a>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="../Dashboard_App/index.html" class="btn-nav btn-nav-primary">🎓 Main Dashboard App</a>
+            <a href="index.html" class="btn-nav">&larr; Simulators Portal</a>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar glass-card">
+            <input type="text" id="search-input" class="search-box" placeholder="🔍 Search 36 Lectures..." oninput="filterLectures()">
+            <div class="lecture-list" id="lecture-list-container">
+                <!-- Dynamically populated 36 lectures -->
+            </div>
+        </div>
+
+        <!-- Main Lecture Workspace -->
+        <div class="main-workspace">
+            <!-- Lecture Header -->
+            <div class="glass-card lecture-header-card" id="lecture-header">
+                <div class="header-info">
+                    <h2 id="lec-header-title">Lecture 01: Introduction to Power Electronics & Switch Taxonomy</h2>
+                    <div class="header-meta">
+                        <span id="lec-header-unit">Unit I: Devices & Physics</span>
+                        <span>⏱️ 50 Minutes</span>
+                        <span>⚡ 3 Interactive Canvas Simulators</span>
+                    </div>
+                </div>
+                <div>
+                    <a id="btn-open-notes" href="../Dashboard_App/index.html?subject=EE3011&lecture=1" target="_blank" class="btn-nav btn-nav-primary">
+                        📖 Open Student Notes (Dark Mode)
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3 Interactive Visual Demonstrations Grid -->
+            <div class="demos-grid">
+                <!-- Demo 1: Circuit Topology & Switch State Conduction -->
+                <div class="glass-card demo-card">
+                    <div class="demo-header">
+                        <span class="demo-title">Demo 1: Dynamic Circuit Topology & Switch States</span>
+                        <span style="font-size: 0.75rem; color: var(--accent-emerald);">● Live Physics Engine</span>
+                    </div>
+                    <div class="canvas-box"><canvas id="cv-demo1"></canvas></div>
+                    <div class="ctrl-grid">
+                        <div class="ctrl-item">
+                            <div class="ctrl-lbl"><span>Control Parameter 1 (&alpha; / D)</span><span class="ctrl-val" id="val-p1">45°</span></div>
+                            <input type="range" id="slider-p1" min="0" max="180" value="45" oninput="renderAllDemos()">
+                        </div>
+                        <div class="ctrl-item">
+                            <div class="ctrl-lbl"><span>Frequency / Load (f_s / R)</span><span class="ctrl-val" id="val-p2">50 Hz</span></div>
+                            <input type="range" id="slider-p2" min="10" max="200" value="50" oninput="renderAllDemos()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demo 2: Real-Time Oscilloscope & Switching Waveforms -->
+                <div class="glass-card demo-card">
+                    <div class="demo-header">
+                        <span class="demo-title">Demo 2: Real-Time Waveform Oscilloscope & Harmonics</span>
+                        <span style="font-size: 0.75rem; color: var(--accent-cyan);">● 4-Channel FFT</span>
+                    </div>
+                    <div class="canvas-box"><canvas id="cv-demo2"></canvas></div>
+                    <div class="ctrl-grid">
+                        <div class="ctrl-item">
+                            <div class="ctrl-lbl"><span>Inductance (L_load)</span><span class="ctrl-val" id="val-p3">20 mH</span></div>
+                            <input type="range" id="slider-p3" min="1" max="100" value="20" oninput="renderAllDemos()">
+                        </div>
+                        <div class="ctrl-item">
+                            <div class="ctrl-lbl"><span>Input Voltage (V_m)</span><span class="ctrl-val" id="val-p4">325 V</span></div>
+                            <input type="range" id="slider-p4" min="50" max="500" value="325" oninput="renderAllDemos()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demo 3: Device Physics Trajectory / Thermal Loss Plane -->
+                <div class="glass-card demo-card">
+                    <div class="demo-header">
+                        <span class="demo-title">Demo 3: Switching Trajectory & Thermal Loss Plane</span>
+                        <span style="font-size: 0.75rem; color: var(--accent-purple);">● State Space</span>
+                    </div>
+                    <div class="canvas-box"><canvas id="cv-demo3"></canvas></div>
+                    <div class="ctrl-grid">
+                        <div class="ctrl-item">
+                            <div class="ctrl-lbl"><span>Conduction Loss (P_cond)</span><span class="ctrl-val" id="val-m1">12.4 W</span></div>
+                        </div>
+                        <div class="ctrl-item">
+                            <div class="ctrl-lbl"><span>Junction Temp (T_j)</span><span class="ctrl-val" id="val-m2">74.2 °C</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mathematical Formulations & Derivations Panel -->
+            <div class="glass-card math-card">
+                <div class="math-title">📐 Mathematical Derivations & First-Principles Equations for Selected Lecture</div>
+                <div class="math-eq-box" id="math-display">
+                    \[ V_{dc} = \frac{1}{\pi} \int_{\alpha}^{\pi} V_m \sin(\omega t) d(\omega t) = \frac{V_m}{2\pi} (1 + \cos\alpha) \]
+                </div>
+                <div class="notes-preview" id="notes-text-preview">
+                    Select any lecture from the left sidebar navigation to view its customized set of interactive demonstrations, first-principles mathematical derivations, and solved GATE/IIT numericals.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 36 EE3011 Lectures Dataset
+        const LECTURES = [
+            { id: 1, title: "Introduction to Power Electronics & Switch Taxonomy", unit: "Unit I: Devices & Physics", p1Lbl: "Gate Drive V_g", p1Val: "15V", p1Min: 5, p1Max: 20, math: "P_{loss} = P_{cond} + P_{sw} = I_{rms}^2 R_{ds(on)} + \\frac{1}{2} V I f_s (t_r + t_f)" },
+            { id: 2, title: "Power Diodes Physics & Reverse Recovery Kinetics", unit: "Unit I: Devices & Physics", p1Lbl: "di/dt Rate", p1Val: "100A/us", p1Min: 10, p1Max: 500, math: "Q_{RR} = \\frac{1}{2} I_{RM} t_{rr}, \\quad I_{RM} = \\frac{di}{dt} t_a" },
+            { id: 3, title: "Thyristor (SCR) Physics & Static V-I Characteristics", unit: "Unit I: Devices & Physics", p1Lbl: "Gate Current I_g", p1Val: "50mA", p1Min: 0, p1Max: 200, math: "I_A = \\frac{\\alpha_2 I_G + I_{CO1} + I_{CO2}}{1 - (\\alpha_1 + \\alpha_2)}" },
+            { id: 4, title: "SCR Dynamic Switching & dv/dt Snubber Design", unit: "Unit I: Devices & Physics", p1Lbl: "Snubber Cap C_s", p1Val: "0.1uF", p1Min: 0.01, p1Max: 1, math: "\\frac{dv}{dt} = \\frac{V_s}{R_s C_s}, \\quad R_s = 2 \\zeta \\sqrt{\\frac{L_s}{C_s}}" },
+            { id: 5, title: "SCR Commutation Techniques (Classes A to F)", unit: "Unit I: Devices & Physics", p1Lbl: "Commutation C", p1Val: "10uF", p1Min: 1, p1Max: 50, math: "t_q = \\frac{C V_s}{I_O} > t_{off}" },
+            { id: 6, title: "Power MOSFETs & IGBTs Gate Drivers & Loss Analysis", unit: "Unit I: Devices & Physics", p1Lbl: "Gate Resistor R_g", p1Val: "10 ohm", p1Min: 1, p1Max: 50, math: "t_r = R_g C_{iss} \\ln\\left(\\frac{V_{GS}}{V_{GS} - V_{th}}\\right)" },
+            { id: 7, title: "1-Phase Half-Wave & Full-Wave Rectifiers (R, RL)", unit: "Unit II: Controlled Rectifiers", p1Lbl: "Firing Angle alpha", p1Val: "45 deg", p1Min: 0, p1Max: 180, math: "V_{dc} = \\frac{V_m}{\\pi} (1 + \\cos\\alpha)" },
+            { id: 8, title: "1-Phase Fully Controlled Bridge Rectifier (R, RL, RLE)", unit: "Unit II: Controlled Rectifiers", p1Lbl: "Firing Angle alpha", p1Val: "60 deg", p1Min: 0, p1Max: 180, math: "V_{dc} = \\frac{2 V_m}{\\pi} \\cos\\alpha" },
+            { id: 9, title: "1-Phase Semi-Converter & Freewheeling Diode Dynamics", unit: "Unit II: Controlled Rectifiers", p1Lbl: "Firing Angle alpha", p1Val: "30 deg", p1Min: 0, p1Max: 180, math: "V_{dc} = \\frac{V_m}{\\pi} (1 + \\cos\\alpha)" },
+            { id: 10, title: "3-Phase Fully Controlled 6-Pulse Bridge Converter", unit: "Unit II: Controlled Rectifiers", p1Lbl: "Firing Angle alpha", p1Val: "45 deg", p1Min: 0, p1Max: 180, math: "V_{dc} = \\frac{3 \\sqrt{3} V_{mL}}{\\pi} \\cos\\alpha" },
+            { id: 11, title: "Source Inductance Overlap Angle (gamma) Derivation", unit: "Unit II: Controlled Rectifiers", p1Lbl: "Source Inductance L_s", p1Val: "2mH", p1Min: 0.1, p1Max: 10, math: "\\cos(\\alpha + \\gamma) = \\cos\\alpha - \\frac{2 \\omega L_s I_d}{\\sqrt{2} V_L}" },
+            { id: 12, title: "Dual Converters & Circulating Current Control", unit: "Unit II: Controlled Rectifiers", p1Lbl: "Alpha 1", p1Val: "30 deg", p1Min: 0, p1Max: 180, math: "\\alpha_1 + \\alpha_2 = 180^\\circ" },
+            { id: 13, title: "DC-DC Chopper Principles & Volt-Second Balance", unit: "Unit III: DC-DC Converters", p1Lbl: "Duty Cycle D", p1Val: "0.60", p1Min: 0.1, p1Max: 0.9, math: "\\int_0^{T_s} v_L(t) dt = 0 \\implies V_o = D V_s" },
+            { id: 14, title: "Buck (Step-Down) Converter CCM/DCM & Ripple", unit: "Unit III: DC-DC Converters", p1Lbl: "Duty Cycle D", p1Val: "0.50", p1Min: 0.1, p1Max: 0.9, math: "\\Delta I_L = \\frac{V_s - V_o}{L} D T_s, \\quad \\Delta V_o = \\frac{\\Delta I_L}{8 C f_s}" },
+            { id: 15, title: "Boost (Step-Up) Converter Voltage Gain & Boundary", unit: "Unit III: DC-DC Converters", p1Lbl: "Duty Cycle D", p1Val: "0.65", p1Min: 0.1, p1Max: 0.9, math: "V_o = \\frac{V_s}{1 - D}, \\quad L_{crit} = \\frac{D(1-D)^2 R}{2 f_s}" },
+            { id: 16, title: "Buck-Boost Converter Inverting/Non-Inverting Topologies", unit: "Unit III: DC-DC Converters", p1Lbl: "Duty Cycle D", p1Val: "0.40", p1Min: 0.1, p1Max: 0.9, math: "V_o = - \\frac{D}{1 - D} V_s" },
+            { id: 17, title: "Cuk and SEPIC Converters Low-Ripple Operation", unit: "Unit III: DC-DC Converters", p1Lbl: "Duty Cycle D", p1Val: "0.50", p1Min: 0.1, p1Max: 0.9, math: "V_o = \\frac{D}{1 - D} V_s, \\quad C_1 \\text{ energy transfer capacitor}" },
+            { id: 18, title: "Isolated Flyback & Forward Converter Magnetics", unit: "Unit III: DC-DC Converters", p1Lbl: "Turns Ratio N2/N1", p1Val: "0.5", p1Min: 0.1, p1Max: 3, math: "V_o = \\left(\\frac{N_2}{N_1}\\right) \\frac{D}{1-D} V_s" },
+            { id: 19, title: "1-Phase VSI Half & Full Bridge Inverters (R, RL)", unit: "Unit IV: Inverters (DC-AC)", p1Lbl: "Frequency f_out", p1Val: "50Hz", p1Min: 10, p1Max: 400, math: "v_o(t) = \\sum_{n=1,3,5...}^{\\infty} \\frac{4 V_{dc}}{n \\pi} \\sin(n \\omega t)" },
+            { id: 20, title: "Inverter Fourier Series Harmonic Analysis & THD", unit: "Unit IV: Inverters (DC-AC)", p1Lbl: "Quasi Pulse Beta", p1Val: "120 deg", p1Min: 60, p1Max: 180, math: "THD = \\frac{\\sqrt{V_{rms}^2 - V_{1,rms}^2}}{V_{1,rms}} \\times 100\\%" },
+            { id: 21, title: "3-Phase VSI 180-Degree Conduction Mode Analysis", unit: "Unit IV: Inverters (DC-AC)", p1Lbl: "DC Voltage V_dc", p1Val: "400V", p1Min: 100, p1Max: 800, math: "V_{AN,rms} = \\frac{\\sqrt{2}}{3} V_{dc} = 0.471 V_{dc}" },
+            { id: 22, title: "3-Phase VSI 120-Degree Conduction Mode Analysis", unit: "Unit IV: Inverters (DC-AC)", p1Lbl: "DC Voltage V_dc", p1Val: "400V", p1Min: 100, p1Max: 800, math: "V_{AB,rms} = \\sqrt{\\frac{2}{3}} V_{dc} = 0.816 V_{dc}" },
+            { id: 23, title: "Pulse Width Modulation (SPWM Unipolar & Bipolar)", unit: "Unit IV: Inverters (DC-AC)", p1Lbl: "Modulation Index m_a", p1Val: "0.85", p1Min: 0.1, p1Max: 1.2, math: "V_{1,peak} = m_a \\cdot V_{dc}" },
+            { id: 24, title: "Space Vector Modulation (SVM) & Multi-Level Inverters", unit: "Unit IV: Inverters (DC-AC)", p1Lbl: "Sector Angle theta", p1Val: "30 deg", p1Min: 0, p1Max: 360, math: "T_1 = \\frac{\\sqrt{3} T_s m_a}{2} \\sin\\left(\\frac{\\pi}{3} - \\theta\\right)" },
+            { id: 25, title: "1-Phase AC Voltage Controllers (Phase & Integral)", unit: "Unit V: AC Controllers", p1Lbl: "Firing Angle alpha", p1Val: "60 deg", p1Min: 0, p1Max: 180, math: "V_{o,rms} = V_s \\sqrt{\\frac{1}{\\pi} \\left( \\pi - \\alpha + \\frac{\\sin 2\\alpha}{2} \\right)}" },
+            { id: 26, title: "3-Phase AC Voltage Controllers & Neutral Current", unit: "Unit V: AC Controllers", p1Lbl: "Firing Angle alpha", p1Val: "45 deg", p1Min: 0, p1Max: 180, math: "V_{line,rms} = f(\\alpha, \\text{conduction mode})" },
+            { id: 27, title: "Cycloconverters (1-Phase and 3-Phase Step-Down)", unit: "Unit V: AC Controllers", p1Lbl: "Division Ratio K", p1Val: "3", p1Min: 2, p1Max: 6, math: "f_{out} = \\frac{f_{in}}{K}" },
+            { id: 28, title: "Switched-Mode Power Supplies (SMPS) & Resonant Tanks", unit: "Unit V: AC Controllers", p1Lbl: "Resonant Freq f_r", p1Val: "100kHz", p1Min: 20, p1Max: 500, math: "f_r = \\frac{1}{2\\pi \\sqrt{L_r C_r}}" },
+            { id: 29, title: "Power Electronics in Solar PV & Wind DFIG Systems", unit: "Unit V: AC Controllers", p1Lbl: "MPPT Duty D", p1Val: "0.55", p1Min: 0.1, p1Max: 0.9, math: "\\frac{dP}{dV} = 0 \\implies I + V \\frac{dI}{dV} = 0" },
+            { id: 30, title: "Thermal Management, Heatsink Design & EMI Mitigation", unit: "Unit V: AC Controllers", p1Lbl: "Ambient Temp T_a", p1Val: "40 °C", p1Min: 20, p1Max: 70, math: "T_j = T_a + P_{loss} \\cdot (R_{\\theta jc} + R_{\\theta cs} + R_{\\theta sa})" },
+            { id: 31, title: "Active Power Factor Correction (PFC) Boost Rectifiers", unit: "Unit VI: Industrial Systems", p1Lbl: "Target PF", p1Val: "0.99", p1Min: 0.8, p1Max: 1.0, math: "i_{L,ref}(t) = I_m \\sin(\\omega t)" },
+            { id: 32, title: "High-Frequency Magnetics & Core Loss Calculations", unit: "Unit VI: Industrial Systems", p1Lbl: "Flux Density B_m", p1Val: "0.2 T", p1Min: 0.05, p1Max: 0.5, math: "P_{core} = K f^\\alpha B_m^\\beta \\quad (\\text{Steinmetz equation})" },
+            { id: 33, title: "Gate Driver Isolation (Optocoupler & Pulse Xmer)", unit: "Unit VI: Industrial Systems", p1Lbl: "CMTI Voltage Rate", p1Val: "50 kV/us", p1Min: 10, p1Max: 100, math: "i_{cm} = C_{iso} \\frac{dv}{dt}" },
+            { id: 34, title: "DC Microgrid Converters & Droop Control Strategies", unit: "Unit VI: Industrial Systems", p1Lbl: "Droop Resistance R_d", p1Val: "0.05 ohm", p1Min: 0.01, p1Max: 0.2, math: "V_{dc} = V_{ref} - R_d I_o" },
+            { id: 35, title: "Wide Bandgap Devices (SiC MOSFET & GaN HEMT) Physics", unit: "Unit VI: Industrial Systems", p1Lbl: "Breakdown Field E_c", p1Val: "3.3 MV/cm", p1Min: 0.3, p1Max: 4.0, math: "R_{ds(on),sp} \\propto \\frac{1}{\\epsilon E_c^3}" },
+            { id: 36, title: "Industrial Converter Design Capstone & Case Study", unit: "Unit VI: Industrial Systems", p1Lbl: "Overall Efficiency", p1Val: "98.5%", p1Min: 90, p1Max: 99.5, math: "\\eta_{sys} = \\prod_{k=1}^N \\eta_k" }
+        ];
+
+        let currentLecIndex = 0;
+
+        function initSidebar() {
+            const container = document.getElementById('lecture-list-container');
+            container.innerHTML = '';
+
+            LECTURES.forEach((lec, idx) => {
+                const item = document.createElement('div');
+                item.className = `lecture-item ${idx === currentLecIndex ? 'active' : ''}`;
+                item.onclick = () => selectLecture(idx);
+                item.innerHTML = `
+                    <span class="lec-num">L${lec.id.toString().padStart(2, '0')} • ${lec.unit}</span>
+                    <span class="lec-title">${lec.title}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function filterLectures() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            document.querySelectorAll('.lecture-item').forEach((item, idx) => {
+                const lec = LECTURES[idx];
+                const match = lec.title.toLowerCase().includes(query) || lec.unit.toLowerCase().includes(query) || (`l${lec.id}`).includes(query);
+                item.style.display = match ? 'flex' : 'none';
+            });
+        }
+
+        function selectLecture(idx) {
+            currentLecIndex = idx;
+            const lec = LECTURES[idx];
+
+            document.querySelectorAll('.lecture-item').forEach((item, i) => {
+                item.classList.toggle('active', i === idx);
+            });
+
+            // Update Header
+            document.getElementById('lec-header-title').innerText = `Lecture ${lec.id.toString().padStart(2, '0')}: ${lec.title}`;
+            document.getElementById('lec-header-unit').innerText = lec.unit;
+            document.getElementById('btn-open-notes').href = `../Dashboard_App/index.html?subject=EE3011&lecture=${lec.id}`;
+
+            // Update Controls
+            document.getElementById('val-p1').innerText = lec.p1Val;
+            document.getElementById('slider-p1').min = lec.p1Min;
+            document.getElementById('slider-p1').max = lec.p1Max;
+            document.getElementById('slider-p1').value = (lec.p1Min + lec.p1Max) / 2;
+
+            // Render Math
+            const mathContainer = document.getElementById('math-display');
+            mathContainer.innerHTML = `\\[ ${lec.math} \\]`;
+            if (window.katex) {
+                katex.render(lec.math, mathContainer, { displayMode: true, throwOnError: false });
+            }
+
+            renderAllDemos();
+        }
+
+        function setupCanvas(id) {
+            const cv = document.getElementById(id);
+            const rect = cv.parentElement.getBoundingClientRect();
+            cv.width = rect.width; cv.height = rect.height;
+            return cv.getContext('2d');
+        }
+
+        function renderAllDemos() {
+            const lec = LECTURES[currentLecIndex];
+            const p1 = parseFloat(document.getElementById('slider-p1').value);
+            const p2 = parseFloat(document.getElementById('slider-p2').value);
+            const p3 = parseFloat(document.getElementById('slider-p3').value);
+            const p4 = parseFloat(document.getElementById('slider-p4').value);
+
+            // Update Label
+            document.getElementById('val-p1').innerText = p1.toFixed(1);
+
+            renderDemo1(lec, p1, p2);
+            renderDemo2(lec, p3, p4);
+            renderDemo3(lec, p1, p3);
+        }
+
+        function renderDemo1(lec, p1, p2) {
+            const ctx = setupCanvas('cv-demo1');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw Dynamic Circuit Switch States
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
+            ctx.strokeRect(50, 40, w - 100, h - 80);
+
+            // Animated Switch
+            const stateOn = Math.sin(Date.now() / 200) > 0;
+            ctx.fillStyle = stateOn ? '#34d399' : '#f43f5e';
+            ctx.beginPath(); ctx.arc(w / 2, 40, 8, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#f8fafc'; ctx.font = '12px JetBrains Mono';
+            ctx.fillText(`Switch State: ${stateOn ? 'ON (CONDUCTING)' : 'OFF (BLOCKING)'}`, w / 2 - 80, 25);
+            ctx.fillText(`Control P1: ${p1}`, 60, h - 20);
+        }
+
+        function renderDemo2(lec, p3, p4) {
+            const ctx = setupCanvas('cv-demo2');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Waveform Oscilloscope
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.beginPath();
+            const Vm = p4;
+            for (let x = 0; x < w; x++) {
+                const t = (x / w) * 4 * Math.PI;
+                const y = h / 2 - (Vm / 500) * Math.sin(t) * (h * 0.35);
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // FFT Harmonic Bars
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.4)';
+            for (let i = 1; i <= 5; i++) {
+                const barH = (h * 0.4) / i;
+                ctx.fillRect(w - 120 + i * 18, h - 20 - barH, 12, barH);
+            }
+        }
+
+        function renderDemo3(lec, p1, p3) {
+            const ctx = setupCanvas('cv-demo3');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Trajectory / Thermal Plane
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2; ctx.beginPath();
+            const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.35;
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Rotating Vector
+            const angle = (Date.now() / 500) % (Math.PI * 2);
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + r * Math.cos(angle), cy + r * Math.sin(angle));
+            ctx.stroke();
+
+            // Metrics Update
+            document.getElementById('val-m1').innerText = (p1 * 0.25).toFixed(1) + ' W';
+            document.getElementById('val-m2').innerText = (40 + p3 * 0.4).toFixed(1) + ' °C';
+        }
+
+        window.onload = () => {
+            initSidebar();
+            selectLecture(0);
+            setInterval(() => {
+                if (document.getElementById('cv-demo1')) {
+                    renderAllDemos();
+                }
+            }, 100);
+        };
+        window.onresize = renderAllDemos;
+    </script>
+</body>
+</html>

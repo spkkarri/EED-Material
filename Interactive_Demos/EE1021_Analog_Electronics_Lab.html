@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EE1021: Analog Electronics Lab | EED Interactive Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-card: rgba(23, 32, 54, 0.75);
+            --bg-card-hover: rgba(30, 41, 69, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --border-glow: rgba(56, 189, 248, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #60a5fa;
+            --accent-purple: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #f43f5e;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0b0f19 50%, #020617 100%);
+            color: var(--text-main); font-family: var(--font-main); min-height: 100vh;
+            display: flex; flex-direction: column; overflow-x: hidden;
+        }
+        header {
+            background: rgba(11, 15, 25, 0.85); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass); padding: 0.85rem 1.5rem;
+            position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-main); }
+        .badge-code {
+            background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff;
+            font-family: var(--font-display); font-weight: 700; font-size: 0.85rem;
+            padding: 0.25rem 0.65rem; border-radius: 6px; letter-spacing: 0.5px;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+        .nav-title {
+            font-family: var(--font-display); font-weight: 700; font-size: 1.2rem;
+            background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-glass);
+            color: var(--text-main); padding: 0.45rem 0.9rem; border-radius: 8px;
+            font-size: 0.85rem; font-weight: 500; text-decoration: none; display: inline-flex;
+            align-items: center; gap: 0.4rem; transition: all 0.2s ease; cursor: pointer;
+        }
+        .btn-nav:hover { background: rgba(56, 189, 248, 0.15); border-color: var(--accent-cyan); transform: translateY(-1px); }
+        
+        .app-container {
+            max-width: 1600px; width: 100%; margin: 0 auto; padding: 1.5rem;
+            display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; flex: 1;
+        }
+        @media (max-width: 1024px) { .app-container { grid-template-columns: 1fr; } }
+        
+        .sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+        .glass-card {
+            background: var(--bg-card); backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass); border-radius: 14px; padding: 1.25rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .card-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
+        
+        .tabs-nav { display: flex; background: rgba(0, 0, 0, 0.3); padding: 3px; border-radius: 8px; margin-bottom: 1rem; gap: 3px; }
+        .tab-btn {
+            flex: 1; padding: 0.5rem 0.75rem; border: none; background: transparent;
+            color: var(--text-muted); font-size: 0.82rem; font-weight: 600; border-radius: 6px;
+            cursor: pointer; transition: all 0.2s ease; text-align: center;
+        }
+        .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4); }
+        
+        .control-group { margin-bottom: 1rem; }
+        .control-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500; }
+        .val-badge { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-cyan); background: rgba(56, 189, 248, 0.1); padding: 0.1rem 0.4rem; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.2); }
+        input[type="range"] { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; outline: none; -webkit-appearance: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); cursor: pointer; }
+        select, input[type="number"] { width: 100%; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-glass); color: var(--text-main); padding: 0.45rem 0.75rem; border-radius: 6px; font-size: 0.85rem; font-family: var(--font-mono); outline: none; }
+        
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.5rem; }
+        .metric-card { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); padding: 0.75rem; border-radius: 8px; text-align: center; }
+        .metric-lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+        .metric-val { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 600; color: var(--accent-cyan); }
+        
+        .main-workspace { display: flex; flex-direction: column; gap: 1.25rem; }
+        .canvas-card { position: relative; min-height: 380px; display: flex; flex-direction: column; }
+        .canvas-container { flex: 1; position: relative; width: 100%; min-height: 320px; background: rgba(5, 8, 15, 0.85); border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.05); }
+        canvas { display: block; width: 100%; height: 100%; }
+        .theory-panel { font-size: 0.88rem; line-height: 1.6; color: var(--text-muted); }
+        .theory-panel h4 { color: var(--text-main); font-family: var(--font-display); margin-bottom: 0.5rem; }
+        .formula-box { background: rgba(15, 23, 42, 0.8); border-left: 3px solid var(--accent-cyan); padding: 0.75rem 1rem; margin: 0.75rem 0; border-radius: 0 8px 8px 0; font-family: var(--font-mono); color: var(--accent-cyan); font-size: 0.85rem; overflow-x: auto; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 768px) { .grid-2col { grid-template-columns: 1fr; } }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="index.html" class="nav-brand">
+            <span class="badge-code">EE1021</span>
+            <span class="nav-title">Analog Electronics Lab</span>
+        </a>
+        <a href="index.html" class="btn-nav">&larr; Suite Portal</a>
+    </header>
+
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="glass-card">
+                <div class="card-header"><span class="card-title">Circuit Selection</span></div>
+                <div class="tabs-nav">
+                    <button class="tab-btn active" onclick="setLab('opamp')">Op-Amp Amplifier</button>
+                    <button class="tab-btn" onclick="setLab('555')">555 Timer Astable</button>
+                </div>
+
+                <div id="controls-opamp">
+                    <div class="control-group">
+                        <div class="control-label"><span>Input Amplitude (V<sub>in</sub>)</span><span class="val-badge" id="lbl-vin">1.0 V</span></div>
+                        <input type="range" id="slider-vin" min="0.1" max="5.0" step="0.1" value="1.0" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Feedback Resistor (R<sub>f</sub>)</span><span class="val-badge" id="lbl-rf">50 k&Omega;</span></div>
+                        <input type="range" id="slider-rf" min="1" max="100" value="50" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Input Resistor (R<sub>1</sub>)</span><span class="val-badge" id="lbl-r1">10 k&Omega;</span></div>
+                        <input type="range" id="slider-r1" min="1" max="50" value="10" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Supply Rail (&plusmn;V<sub>sat</sub>)</span><span class="val-badge" id="lbl-vsat">12 V</span></div>
+                        <input type="range" id="slider-vsat" min="5" max="18" value="12" oninput="update()">
+                    </div>
+                </div>
+
+                <div id="controls-555" style="display:none;">
+                    <div class="control-group">
+                        <div class="control-label"><span>Resistor R<sub>A</sub></span><span class="val-badge" id="lbl-ra">10 k&Omega;</span></div>
+                        <input type="range" id="slider-ra" min="1" max="100" value="10" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Resistor R<sub>B</sub></span><span class="val-badge" id="lbl-rb">47 k&Omega;</span></div>
+                        <input type="range" id="slider-rb" min="1" max="100" value="47" oninput="update()">
+                    </div>
+                    <div class="control-group">
+                        <div class="control-label"><span>Capacitor C</span><span class="val-badge" id="lbl-c555">10 nF</span></div>
+                        <input type="range" id="slider-c555" min="1" max="100" value="10" oninput="update()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-header"><span class="card-title">Performance Metrics</span></div>
+                <div class="metrics-grid">
+                    <div class="metric-card"><div class="metric-lbl">Gain A<sub>v</sub></div><div class="metric-val" id="m-gain">-5.0</div></div>
+                    <div class="metric-card"><div class="metric-lbl">Peak V<sub>out</sub></div><div class="metric-val" id="m-vout">5.0 V</div></div>
+                    <div class="metric-card"><div class="metric-lbl">Status</div><div class="metric-val" id="m-status" style="font-size:0.85rem; color:#34d399;">LINEAR</div></div>
+                    <div class="metric-card"><div class="metric-lbl">555 Freq</div><div class="metric-val" id="m-freq555">1.3 kHz</div></div>
+                    <div class="metric-card"><div class="metric-lbl">Duty Cycle</div><div class="metric-val" id="m-duty">55 %</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-workspace">
+            <div class="glass-card canvas-card" style="min-height: 380px;">
+                <div class="card-header"><span class="card-title" id="title-scope">Dual Trace Waveform Oscilloscope [V<sub>in</sub> & V<sub>out</sub>]</span></div>
+                <div class="canvas-container"><canvas id="cv-scope"></canvas></div>
+            </div>
+
+            <div class="glass-card canvas-card" style="min-height: 280px;">
+                <div class="card-header"><span class="card-title" id="title-secondary">Bode Frequency Response [Gain dB vs Frequency]</span></div>
+                <div class="canvas-container"><canvas id="cv-second"></canvas></div>
+            </div>
+
+            <div class="glass-card theory-panel">
+                <h4>Analog Electronics Principles</h4>
+                <div class="formula-box">
+                    Inverting Op-Amp: A<sub>v</sub> = -R<sub>f</sub> / R<sub>1</sub> &nbsp;|&nbsp; 555 Freq: f = 1.44 / [ (R<sub>A</sub> + 2R<sub>B</sub>) C ] &nbsp;|&nbsp; Duty Cycle = (R<sub>A</sub> + R<sub>B</sub>)/(R<sub>A</sub> + 2R<sub>B</sub>)
+                </div>
+                <p>When the ideal output voltage exceeds supply rails &plusmn;V<sub>sat</sub>, <b>Op-Amp Saturation Clipping</b> occurs. In 555 timer astable circuits, the capacitor charges between 1/3 V<sub>CC</sub> and 2/3 V<sub>CC</sub> through (R<sub>A</sub> + R<sub>B</sub>) and discharges through R<sub>B</sub>.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLab = 'opamp';
+        function setLab(lab) {
+            currentLab = lab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('controls-opamp').style.display = lab==='opamp'?'block':'none';
+            document.getElementById('controls-555').style.display = lab==='555'?'block':'none';
+            document.getElementById('title-scope').innerText = lab==='opamp'?'Dual Trace Oscilloscope [Vin & Vout Clipping]':'555 Timer Output & Capacitor Voltage Waveforms';
+            document.getElementById('title-secondary').innerText = lab==='opamp'?'Bode Plot [Magnitude dB vs Frequency]':'555 Charge/Discharge Timing Curve';
+            update();
+        }
+
+        function update() {
+            if(currentLab === 'opamp') {
+                const Vin = parseFloat(document.getElementById('slider-vin').value);
+                const Rf = parseFloat(document.getElementById('slider-rf').value);
+                const R1 = parseFloat(document.getElementById('slider-r1').value);
+                const Vsat = parseFloat(document.getElementById('slider-vsat').value);
+
+                document.getElementById('lbl-vin').innerText = Vin.toFixed(1) + ' V';
+                document.getElementById('lbl-rf').innerText = Rf + ' kΩ';
+                document.getElementById('lbl-r1').innerText = R1 + ' kΩ';
+                document.getElementById('lbl-vsat').innerText = Vsat + ' V';
+
+                const Av = -(Rf / R1);
+                const Videal = Math.abs(Av * Vin);
+                const clipped = Videal > Vsat;
+                const VoutReal = Math.min(Videal, Vsat);
+
+                document.getElementById('m-gain').innerText = Av.toFixed(1);
+                document.getElementById('m-vout').innerText = VoutReal.toFixed(1) + ' V';
+                document.getElementById('m-status').innerText = clipped ? 'CLIPPED' : 'LINEAR';
+                document.getElementById('m-status').style.color = clipped ? '#f43f5e' : '#34d399';
+
+                drawOpAmpScope(Vin, Av, Vsat);
+                drawBodePlot(Av);
+            } else {
+                const RA = parseFloat(document.getElementById('slider-ra').value) * 1000;
+                const RB = parseFloat(document.getElementById('slider-rb').value) * 1000;
+                const C = parseFloat(document.getElementById('slider-c555').value) * 1e-9;
+
+                document.getElementById('lbl-ra').innerText = (RA/1000) + ' kΩ';
+                document.getElementById('lbl-rb').innerText = (RB/1000) + ' kΩ';
+                document.getElementById('lbl-c555').innerText = (C*1e9) + ' nF';
+
+                const freq = 1.44 / ((RA + 2*RB) * C);
+                const duty = ((RA + RB) / (RA + 2*RB)) * 100;
+
+                document.getElementById('m-freq555').innerText = freq > 1000 ? (freq/1000).toFixed(2)+' kHz' : freq.toFixed(0)+' Hz';
+                document.getElementById('m-duty').innerText = duty.toFixed(1) + ' %';
+
+                draw555Scope(freq, duty);
+                draw555ChargeCurve(RA, RB, C);
+            }
+        }
+
+        function setupCanvas(id) {
+            const cv = document.getElementById(id);
+            const rect = cv.parentElement.getBoundingClientRect();
+            cv.width = rect.width; cv.height = rect.height;
+            return cv.getContext('2d');
+        }
+
+        function drawOpAmpScope(Vin, Av, Vsat) {
+            const ctx = setupCanvas('cv-scope');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.beginPath();
+            ctx.moveTo(0, h/2); ctx.lineTo(w, h/2);
+            for(let x=0; x<w; x+=40) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+            ctx.stroke();
+
+            // Saturation Rail lines
+            const ySatTop = h/2 - (Vsat / 20) * (h/2 - 20);
+            const ySatBot = h/2 + (Vsat / 20) * (h/2 - 20);
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.4)'; ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(0, ySatTop); ctx.lineTo(w, ySatTop); ctx.moveTo(0, ySatBot); ctx.lineTo(w, ySatBot); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Vin (Cyan)
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+            for(let x=0; x<w; x++) {
+                const y = h/2 - (Vin / 20) * (h/2 - 20) * Math.sin(x * 0.03);
+                if(x===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Vout (Rose clipped)
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for(let x=0; x<w; x++) {
+                let vVal = Av * Vin * Math.sin(x * 0.03);
+                if(vVal > Vsat) vVal = Vsat;
+                if(vVal < -Vsat) vVal = -Vsat;
+                const y = h/2 - (vVal / 20) * (h/2 - 20);
+                if(x===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function drawBodePlot(Av) {
+            const ctx = setupCanvas('cv-second');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const gainDB = 20 * Math.log10(Math.abs(Av));
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for(let x=40; x<w-20; x++) {
+                const f = Math.pow(10, ((x-40)/(w-60)) * 5);
+                const g = gainDB - 10 * Math.log10(1 + Math.pow(f / 10000, 2));
+                const y = (h-30) - (g / 40) * (h-50);
+                if(x===40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function draw555Scope(freq, duty) {
+            const ctx = setupCanvas('cv-scope');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.beginPath();
+            const periodPx = 80;
+            const highPx = periodPx * (duty/100);
+            for(let x=0; x<w; x+=periodPx) {
+                ctx.moveTo(x, h*0.8);
+                ctx.lineTo(x, h*0.2);
+                ctx.lineTo(x + highPx, h*0.2);
+                ctx.lineTo(x + highPx, h*0.8);
+                ctx.lineTo(x + periodPx, h*0.8);
+            }
+            ctx.stroke();
+        }
+
+        function draw555ChargeCurve(RA, RB, C) {
+            const ctx = setupCanvas('cv-second');
+            const w = ctx.canvas.width, h = ctx.canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath();
+            for(let x=0; x<w; x++) {
+                const phase = (x % 80) / 80;
+                let y;
+                if(phase < 0.55) {
+                    y = h*0.7 - (0.4*h) * (1 - Math.exp(-phase*3));
+                } else {
+                    y = h*0.3 + (0.4*h) * (1 - Math.exp(-(1-phase)*3));
+                }
+                if(x===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        window.onload = update;
+        window.onresize = update;
+    </script>
+</body>
+</html>

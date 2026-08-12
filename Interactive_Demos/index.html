@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Interactive Visual Web Application Suite | EE Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #070a12;
+            --bg-card: rgba(20, 29, 47, 0.75);
+            --bg-card-hover: rgba(30, 43, 70, 0.9);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(56, 189, 248, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #60a5fa;
+            --accent-purple: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #f43f5e;
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 10%, #1e1b4b 0%, #070a12 50%, #02040a 100%);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hero Header */
+        .hero-header {
+            padding: 3rem 2rem 2rem;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid var(--border-glass);
+            background: rgba(11, 15, 25, 0.6);
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent-cyan);
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 30%, var(--accent-cyan) 70%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Suite Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-num {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .stat-lbl {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Controls & Filter Bar */
+        .filter-section {
+            max-width: 1400px;
+            width: 100%;
+            margin: 2rem auto 1rem;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .search-box {
+            width: 100%;
+            background: rgba(20, 29, 47, 0.8);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 0.85rem 1.25rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+
+        .pills-container {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 0.45rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pill-btn.active, .pill-btn:hover {
+            background: linear-gradient(135deg, #0284c7, #3b82f6);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            max-width: 1400px;
+            width: 100%;
+            margin: 1rem auto 3rem;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 480px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sim-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .sim-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sim-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-5px);
+            border-color: var(--border-glow);
+            box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .sim-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .code-tag {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.85rem;
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+        }
+
+        .cat-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .card-name {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #fff;
+            line-height: 1.3;
+        }
+
+        .card-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 1.25rem;
+        }
+
+        .features-list {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .feat-pill {
+            font-size: 0.73rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            padding: 0.18rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .launch-btn {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.15));
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent-cyan);
+            font-weight: 600;
+            font-size: 0.88rem;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .sim-card:hover .launch-btn {
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+        }
+
+        footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-glass);
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            background: rgba(5, 8, 15, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-header">
+        <div class="hero-badge">⚡ Master Engineering Suite</div>
+        <h1 class="hero-title">Interactive Visual Engineering Simulators</h1>
+        <p class="hero-subtitle">Comprehensive self-contained Web Application Suite for Electrical, Electronics, Signal Processing, and Control Systems Engineering. Real-time HTML5 Canvas rendering & live math engines.</p>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-num">15</span>
+                <span class="stat-lbl">Interactive Modules</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num">100+</span>
+                <span class="stat-lbl">Real-time Parameters</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num">0</span>
+                <span class="stat-lbl">Dependencies (Standalone)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num">60 FPS</span>
+                <span class="stat-lbl">Canvas Visualizations</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <input type="text" id="searchInput" class="search-box" placeholder="Search by course code, topic, or keyword (e.g. Phasor, Bode, K-Map, Motor, Relay)...">
+        
+        <div class="pills-container">
+            <button class="pill-btn active" onclick="filterCards('all', this)">All Modules</button>
+            <button class="pill-btn" onclick="filterCards('circuits', this)">Circuits & Networks</button>
+            <button class="pill-btn" onclick="filterCards('analog', this)">Analog & Digital</button>
+            <button class="pill-btn" onclick="filterCards('machines', this)">Machines & Drives</button>
+            <button class="pill-btn" onclick="filterCards('control', this)">Control & Signals</button>
+            <button class="pill-btn" onclick="filterCards('power', this)">Power Systems</button>
+            <button class="pill-btn" onclick="filterCards('embedded', this)">Embedded & Logic</button>
+        </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid">
+        <!-- 15 Module Cards -->
+        <a href="EE1011_Circuits_Simulator.html" class="sim-card" data-cat="circuits" data-search="EE1011 RLC DC AC Circuit Simulator KVL KCL Phasor Resonance">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE1011</span>
+                    <span class="cat-tag">Circuits & Networks</span>
+                </div>
+                <div class="card-name">DC & AC Circuit Simulator</div>
+                <div class="card-desc">Interactive RLC series/parallel AC circuits with live Phasor Diagrams, KVL/KCL mesh solver, and resonance plots.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Phasor Canvas</span>
+                    <span class="feat-pill">Resonance Plot</span>
+                    <span class="feat-pill">KVL / KCL Solver</span>
+                    <span class="feat-pill">Power Factor</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Simulator &rarr;</div>
+        </a>
+
+        <a href="EE1021_Analog_Electronics_Lab.html" class="sim-card" data-cat="analog" data-search="EE1021 Analog Electronics Op-Amp Transistor BJT 555 Timer Bode Plot">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE1021</span>
+                    <span class="cat-tag">Analog & Digital</span>
+                </div>
+                <div class="card-name">Analog Electronics Lab</div>
+                <div class="card-desc">Interactive Op-Amp & BJT amplifier sandbox with signal clipping, Bode magnitude/phase plots, and 555 timer pulse visualizer.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Op-Amp Clipping</span>
+                    <span class="feat-pill">Bode Diagram</span>
+                    <span class="feat-pill">BJT Load Line</span>
+                    <span class="feat-pill">555 Astable</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Lab &rarr;</div>
+        </a>
+
+        <a href="EE1031_Network_Analyzer.html" class="sim-card" data-cat="circuits" data-search="EE1031 2-Port Network Transient Response RLC Damping Pole Zero">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE1031</span>
+                    <span class="cat-tag">Circuits & Networks</span>
+                </div>
+                <div class="card-name">2-Port Network & Transient Analyzer</div>
+                <div class="card-desc">RLC step response with damping factor controls (overdamped, critically, underdamped), s-plane pole-zero plotter & 2-port matrices.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Step Response</span>
+                    <span class="feat-pill">Pole-Zero Plot</span>
+                    <span class="feat-pill">Z/Y/ABCD/h Matrix</span>
+                    <span class="feat-pill">Damping Factor</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Analyzer &rarr;</div>
+        </a>
+
+        <a href="EE2011_Bridges_Instrumentation_Lab.html" class="sim-card" data-cat="circuits" data-search="EE2011 AC DC Bridge Balance Wheatstone Maxwell Schering Instrumentation">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE2011</span>
+                    <span class="cat-tag">Instrumentation</span>
+                </div>
+                <div class="card-name">AC/DC Bridge Balance Simulator</div>
+                <div class="card-desc">Wheatstone, Maxwell & Schering bridge balance visualizer with galvanometer null indicator, error analysis & Q-factor.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Wheatstone Bridge</span>
+                    <span class="feat-pill">Maxwell Bridge</span>
+                    <span class="feat-pill">Schering Bridge</span>
+                    <span class="feat-pill">Null Detector</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Simulator &rarr;</div>
+        </a>
+
+        <a href="EE2021_DC_Machines_Transformer_Sim.html" class="sim-card" data-cat="machines" data-search="EE2021 DC Machines Motor Transformer Torque Speed Equivalent Circuit Efficiency Regulation">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE2021</span>
+                    <span class="cat-tag">Machines & Drives</span>
+                </div>
+                <div class="card-name">DC Machines & Transformer Sim</div>
+                <div class="card-desc">DC Shunt/Series motor Torque-Speed characteristic generator and Transformer equivalent circuit efficiency & voltage regulation curves.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Torque-Speed Curve</span>
+                    <span class="feat-pill">Back EMF</span>
+                    <span class="feat-pill">Transformer Efficiency</span>
+                    <span class="feat-pill">Voltage Regulation</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Simulator &rarr;</div>
+        </a>
+
+        <a href="EE2031_Transmission_Line_Calculator.html" class="sim-card" data-cat="power" data-search="EE2031 Transmission Line ABCD Parameters Ferranti Effect Phasor Voltage Regulation">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE2031</span>
+                    <span class="cat-tag">Power Systems</span>
+                </div>
+                <div class="card-name">Transmission Line Calculator</div>
+                <div class="card-desc">ABCD parameter calculator & Ferranti effect visualizer with line length sliders and sending/receiving end phasor canvas.</div>
+                <div class="features-list">
+                    <span class="feat-pill">ABCD Matrix</span>
+                    <span class="feat-pill">Ferranti Rise</span>
+                    <span class="feat-pill">Phasor Canvas</span>
+                    <span class="feat-pill">Voltage Profile</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Calculator &rarr;</div>
+        </a>
+
+        <a href="EE2041_Digital_Logic_Workbench.html" class="sim-card" data-cat="embedded" data-search="EE2041 Digital Logic Workbench K-Map Truth Table Gates Timing Diagram">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE2041</span>
+                    <span class="cat-tag">Embedded & Logic</span>
+                </div>
+                <div class="card-name">Digital Logic & K-Map Workbench</div>
+                <div class="card-desc">Interactive logic gate sandbox, 2/3/4-variable Karnaugh Map solver with grouping loops, truth table & timing diagram.</div>
+                <div class="features-list">
+                    <span class="feat-pill">K-Map Minimizer</span>
+                    <span class="feat-pill">Logic Gates</span>
+                    <span class="feat-pill">Truth Table</span>
+                    <span class="feat-pill">Timing Diagram</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Workbench &rarr;</div>
+        </a>
+
+        <a href="EC1521_Signals_Systems_Visualizer.html" class="sim-card" data-cat="control" data-search="EC1521 Signals Systems Convolution Fourier Spectrum Harmonics THD">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EC1521</span>
+                    <span class="cat-tag">Control & Signals</span>
+                </div>
+                <div class="card-name">Signals & Systems Visualizer</div>
+                <div class="card-desc">Signal generator, live continuous convolution integrator animation, and Fourier series spectrum magnitude/phase analyzer.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Convolution Integrator</span>
+                    <span class="feat-pill">Fourier Spectrum</span>
+                    <span class="feat-pill">Harmonics Bar Chart</span>
+                    <span class="feat-pill">THD Calculator</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Visualizer &rarr;</div>
+        </a>
+
+        <a href="EE2051_AC_Rotating_Machines_Sim.html" class="sim-card" data-cat="machines" data-search="EE2051 AC Rotating Machines Induction Motor Synchronous V-Curve Torque Slip">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE2051</span>
+                    <span class="cat-tag">Machines & Drives</span>
+                </div>
+                <div class="card-name">AC Rotating Machines Simulator</div>
+                <div class="card-desc">3-Phase Induction Motor Torque-Slip curve & Synchronous Motor V-Curve and Inverted V-Curve excitation generator.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Torque-Slip Plot</span>
+                    <span class="feat-pill">Breakdown Torque</span>
+                    <span class="feat-pill">Synchronous V-Curve</span>
+                    <span class="feat-pill">Power Factor</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Simulator &rarr;</div>
+        </a>
+
+        <a href="EE2061_Control_Systems_Studio.html" class="sim-card" data-cat="control" data-search="EE2061 Control Systems Step Response Root Locus Bode Plot Damping Zeta Omega">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE2061</span>
+                    <span class="cat-tag">Control & Signals</span>
+                </div>
+                <div class="card-name">Control Systems Studio</div>
+                <div class="card-desc">2nd-order step response with dynamic overshoot markers, interactive s-plane Root Locus plotter, and Bode magnitude/phase analyzer.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Step Response</span>
+                    <span class="feat-pill">Root Locus Canvas</span>
+                    <span class="feat-pill">Bode Plotter</span>
+                    <span class="feat-pill">Gain/Phase Margin</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Studio &rarr;</div>
+        </a>
+
+        <a href="EE2071_Power_Systems_Analysis_Suite.html" class="sim-card" data-cat="power" data-search="EE2071 Power Systems Analysis 3-Bus Power Flow Gauss Seidel Newton Raphson Equal Area Swing Curve">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE2071</span>
+                    <span class="cat-tag">Power Systems</span>
+                </div>
+                <div class="card-name">Power Systems Analysis Suite</div>
+                <div class="card-desc">3-Bus Power Flow iteration visualizer (Gauss-Seidel / Newton-Raphson) & Equal Area Criterion transient stability swing curve.</div>
+                <div class="features-list">
+                    <span class="feat-pill">3-Bus Power Flow</span>
+                    <span class="feat-pill">Iteration Convergence</span>
+                    <span class="feat-pill">Equal Area Criterion</span>
+                    <span class="feat-pill">Swing Curve</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Suite &rarr;</div>
+        </a>
+
+        <a href="EE3011_Power_Electronics_Workbench.html" class="sim-card" data-cat="analog" data-search="EE3011 Power Electronics Rectifier Firing Angle Buck Boost Converter Duty Cycle">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE3011</span>
+                    <span class="cat-tag">Analog & Digital</span>
+                </div>
+                <div class="card-name">Power Electronics Workbench</div>
+                <div class="card-desc">Phase-controlled thyristor rectifiers with firing angle alpha slider & DC-DC Buck/Boost converter CCM/DCM waveform visualizer.</div>
+                <div class="features-list">
+                    <span class="feat-pill">Controlled Rectifier</span>
+                    <span class="feat-pill">Firing Angle &alpha;</span>
+                    <span class="feat-pill">Buck / Boost</span>
+                    <span class="feat-pill">CCM / DCM Mode</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Workbench &rarr;</div>
+        </a>
+
+        <a href="EE3021_Protection_Relay_Sim.html" class="sim-card" data-cat="power" data-search="EE3021 Protection Relay IDMT Overcurrent Distance Relay R-X Plane Trip Timing">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE3021</span>
+                    <span class="cat-tag">Power Systems</span>
+                </div>
+                <div class="card-name">Protection Relay Simulator</div>
+                <div class="card-desc">IDMT Overcurrent relay characteristic curves (PSM & TDS) & Distance Relay R-X plane impedance trajectory trip timing visualizer.</div>
+                <div class="features-list">
+                    <span class="feat-pill">IDMT Log-Log Curves</span>
+                    <span class="feat-pill">PSM / TDS Sliders</span>
+                    <span class="feat-pill">R-X Plane Mho Circle</span>
+                    <span class="feat-pill">Trip Time Calculator</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Simulator &rarr;</div>
+        </a>
+
+        <a href="EE3031_Embedded_Systems_Studio.html" class="sim-card" data-cat="embedded" data-search="EE3031 Embedded Systems ARM Cortex-M4 Memory Map Bit Band GPIO PWM Timer">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE3031</span>
+                    <span class="cat-tag">Embedded & Logic</span>
+                </div>
+                <div class="card-name">Embedded Systems Studio</div>
+                <div class="card-desc">ARM Cortex-M4 Memory Map & Bit-Band alias address calculator, GPIO port configuration, and Timer PWM generator oscilloscope.</div>
+                <div class="features-list">
+                    <span class="feat-pill">ARM Memory Map</span>
+                    <span class="feat-pill">Bit-Band Calculator</span>
+                    <span class="feat-pill">GPIO Registers</span>
+                    <span class="feat-pill">Timer PWM Waveform</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Studio &rarr;</div>
+        </a>
+
+        <a href="EE3041_Electric_Drives_Studio.html" class="sim-card" data-cat="machines" data-search="EE3041 Electric Drives Vector Control FOC 4-Quadrant d-q Axis Current Torque Speed">
+            <div>
+                <div class="card-top">
+                    <span class="code-tag">EE3041</span>
+                    <span class="cat-tag">Machines & Drives</span>
+                </div>
+                <div class="card-name">Electric Drives & Vector Control</div>
+                <div class="card-desc">4-Quadrant Drive operation simulator & Field Oriented Control (FOC) vector diagram showing d-q axis current loops & torque generation.</div>
+                <div class="features-list">
+                    <span class="feat-pill">4-Quadrant Plane</span>
+                    <span class="feat-pill">FOC d-q Vectors</span>
+                    <span class="feat-pill">Clarke-Park Transform</span>
+                    <span class="feat-pill">Torque Control</span>
+                </div>
+            </div>
+            <div class="launch-btn">Launch Studio &rarr;</div>
+        </a>
+    </div>
+
+    <footer>
+        <p>Master Interactive Visual Web Application Suite &bull; Electrical Engineering Courseware</p>
+        <p style="margin-top:0.4rem; color: #64748b;">100% Client-Side Pure HTML5 Canvas & Vanilla JS Engine &bull; Zero External Dependencies</p>
+    </footer>
+
+    <script>
+        function filterCards(category, btnElement) {
+            const buttons = document.querySelectorAll('.pill-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            const cards = document.querySelectorAll('.sim-card');
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-cat');
+                if (category === 'all' || cardCat === category) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.sim-card');
+            
+            cards.forEach(card => {
+                const searchText = card.getAttribute('data-search').toLowerCase();
+                const cardName = card.querySelector('.card-name').textContent.toLowerCase();
+                const cardDesc = card.querySelector('.card-desc').textContent.toLowerCase();
+                
+                if (searchText.includes(query) || cardName.includes(query) || cardDesc.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

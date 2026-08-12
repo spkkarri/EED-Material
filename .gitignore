@@ -1,0 +1,9 @@
+# Git ignore for EED Material
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+__pycache__/
+*.pyc
+node_modules/
+.netlify/

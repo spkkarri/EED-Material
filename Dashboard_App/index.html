@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIT Andhra Pradesh - B.Tech EEE Student & Teacher Interactive Learning Platform</title>
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- KaTeX for high-performance LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+</head>
+<body class="student-mode">
+
+  <!-- Glassmorphic Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div class="brand-text">
+        <h1>NIT Andhra Pradesh</h1>
+        <p>B.Tech EEE Curriculum • 540 Exhaustive 50-Minute Interactive Lectures</p>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <div class="role-toggle-container">
+        <button id="roleStudent" class="role-btn active student">🎓 Student Master Notes (5+ Pages)</button>
+        <button id="roleTeacher" class="role-btn teacher">👨‍🏫 Faculty Guide & Whiteboard Plan</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="container">
+    
+    <!-- Banner -->
+    <section class="banner">
+      <div class="banner-info">
+        <h2>World-Class Electrical & Electronics Engineering Courseware</h2>
+        <p>Exhaustive 36-Lecture Course Suites (50 Minutes each) for NIT Andhra Pradesh R24 Regulations. Each lecture features in-depth mathematical derivations, detailed subtopic explanations, solved numericals, whiteboard layout guides, and an **Embedded Interactive Physics Simulation Demo**.</p>
+      </div>
+      <div class="banner-stats">
+        <div class="stat-box">
+          <div class="stat-value">15</div>
+          <div class="stat-label">Core Courses</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">540</div>
+          <div class="stat-label">Total Lectures</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">100%</div>
+          <div class="stat-label">Interactive Demos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <div class="filter-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search core subjects or topics (e.g., EE1011, Vector Control, Power Flow, Bode Plot, Fourier Transform)...">
+    </div>
+
+    <!-- Subject Grid -->
+    <div id="subjectGrid" class="subject-grid">
+      <!-- Dynamically Rendered via JS -->
+    </div>
+
+  </div>
+
+  <!-- Modal Inspector for 36 Lectures -->
+  <div id="lectureModal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h3 id="modalSubjectTitle">Subject Inspector</h3>
+        </div>
+        <button id="modalClose" class="modal-close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 36-Lecture Navigation Sidebar -->
+        <div id="timelineSidebar" class="timeline-sidebar">
+          <!-- Dynamically populated with 36 lectures -->
+        </div>
+
+        <!-- Lecture Detail Content Area -->
+        <div id="lectureDetail" class="lecture-content">
+          <!-- Dynamically updated lecture notes & interactive simulator -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Include Modular Data Batches -->
+  <script src="js/data_batch1.js"></script>
+  <script src="js/data_batch2.js"></script>
+  <script src="js/data_batch3.js"></script>
+  <script src="js/data_batch4.js"></script>
+
+  <!-- Include App Controller -->
+  <script src="js/app.js"></script>
+</body>
+</html>
